@@ -31,7 +31,7 @@ def exchange(port, packets, settle=0.6):
         while True:
             try:
                 chunk = s.recv(65535)
-            except socket.timeout:
+            except (socket.timeout, ConnectionResetError, ConnectionAbortedError, OSError):
                 break
             if not chunk:
                 break
