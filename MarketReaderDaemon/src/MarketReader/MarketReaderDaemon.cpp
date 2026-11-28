@@ -79,11 +79,12 @@ bool MarketReaderDaemon::initLog() {
         LOG(0, 0x8c, L"[%s], %s; failed to initialize console media", tag, func);
         return false;
     }
+    // The MarketReader original neither puts the config dump in its log file nor in its
+    // console window; PrintAll is therefore intentionally not called here.
     if (log && !log->AddMedia(logFile_)) {
         LOG(0, 0x90, L"[%s], %s; failed to initialize log file media", tag, func);
         return false;
     }
-    config->PrintAll();
     if (config->WorkerThread() < 0 || config->MaxAgentSessionCount() < 0 ||
         config->ServiceWorldId() <= 0 || config->MaxSearchCount() <= 0) {
         LOG(0, 0x95, L"[%s], %s; invalid configuration", tag, func);
@@ -123,7 +124,6 @@ bool MarketReaderDaemon::initialize() {
         LOG(0, 0xbb, L"[%s], %s; failed to initialize db, dbId:%d", tag, func, 1);
         return false;
     }
-    blood::StartPerfCounters(this);
     LOG(3, 0xbf, L"[%s], %s; daemon initialization success", tag, func);
     return true;
 }

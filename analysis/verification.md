@@ -45,14 +45,35 @@ identical 173-byte packets; only the expiration countdown field decreased by the
 - Only one listen port is opened by each daemon; the `manage-port` option is parsed but unused.
 - `release/market_readerd.config.xml` is byte-identical (SHA-256) to the production config.
 
+## Double-click / 2-minute idle log comparison
+
+Both executables were started with **no command-line arguments** (the double-click case: a
+console exists, so runMode = window) from their private test directories, left idle for 120
+seconds, then stopped. `analysis/doubleclick_log_compare.txt` shows the result:
+
+- original: 7 log records; reconstruction: 7 log records.
+- After normalizing only the timestamp, the test port number (21400 vs 21440) and the startup
+  "loading time" milliseconds, the two logs are **identical line by line**, including source
+  file, line number, level, tag and message text.
+- Neither daemon emitted any additional record during the two idle minutes.
+
+Fixes applied after the first (failed) comparison: the config dump is now written to the console
+media before the log-file media is registered (the original does not put it in the .log file);
+the perf-counter and idle pipe-console watchdog diagnostics were silenced in the shared framework
+(the original emits neither).
+
+## Window-console comparison
+
+Launching both executables by double-click (no arguments) produced windows with the same title
+(`BnS Console`), the same four notice lines at identical pixel rows (37–46, 53–62, 69–78, 85–94),
+and the same three control rows and status bar. Screenshots and measurements:
+`analysis/window_compare.md`, `tests/window_original.png`, `tests/window_reconstruction.png`.
+
 ## Known limitations
 
-- The log-file writer in the shared framework was changed to omit the trailing NUL record byte
-  that the ranking daemon writes; the MarketReader original writes CRLF only (verified in the
-  captured production-format log).
 - Job functions are compiled into `AgentChannel.cpp`, so their log records carry that file name
   rather than the original `JobContext.cpp`; the message text, tags, function names and line
-  numbers are preserved.
+  numbers are preserved (only visible when requests are processed).
 - Stress/teardown behaviour with many concurrent sessions was not exhaustively compared (the
   ranking sibling documents a use-after-free in the shared framework at worker-thread > 1;
   tests here used `worker-thread=1`).

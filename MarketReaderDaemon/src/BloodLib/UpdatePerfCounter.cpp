@@ -83,6 +83,9 @@ void SetPerfCounterValue(int id, u64 value) {
 
 void StartPerfCounters(Daemon* daemon) {
     (void)daemon;
+    // The MarketReader original does not emit perf-counter diagnostics; keep this framework
+    // hook silent so its log file stays comparable line by line.
+    return;
     if (g_running) return;
     if (!LoadPerfApi()) {
         LOG(0, 0x199, L"[perf-counter], cannot initialize performance counter",

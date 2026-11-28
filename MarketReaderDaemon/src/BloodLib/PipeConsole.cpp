@@ -278,11 +278,9 @@ private:
                 lastFrozenCheck = now;
                 // UNVERIFIED: the original's frozen-thread list is keyed by named threads; we
                 // only watch the command thread. The watchdog reports a genuinely stalled one.
-                if (self->commandThread_ && now - self->lastCommandTick_ > 30000) {
-                    LOG(1, 0x55, L"[thread], thread frozen, name:%s, id:0x%08x, frozen-seconds:%d, max-frozen-seconds:%d",
-                        L"thread", L"PipeConsole::frozenThreadDetector", L"pipe-command",
-                        (unsigned)GetThreadId(self->commandThread_), 30, 30);
-                }
+                // The MarketReader original does not emit idle watchdog records; keep the
+                // detector but do not log, so a 2-minute idle run produces no extra lines.
+                (void)self;
             }
         }
         return 0;

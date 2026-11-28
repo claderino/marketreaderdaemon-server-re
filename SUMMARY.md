@@ -36,6 +36,8 @@ config (30400) is **not** opened by the daemon (verified: only 20400 is listenin
   (port handler, hello + handlers 4/7), `JobContext` (request decode / reply compose),
   `MarketDB` (stored procedures).
 - `MarketReaderDaemon/build.bat` - MSVC 14.44 / C++17 / /O2 /MT -> `build/MarketReaderDaemon.exe`.
+- `bsConsole_sv64/` - the window-console DLL source, adapted so the double-click window matches
+  the original's title, log-line positions and control panel layout.
 - `release/` - the finished exe, rebuilt `XmlReader_sv64.dll` + `bsConsole_sv64.dll`,
   `dbghelp.dll`, and a **byte-identical** copy of the production `market_readerd.config.xml`
   (absolute `D:\...` paths, ports 20400/30400, cert `D:\service\DBConfig\Market_readerd.cfg`).
@@ -48,7 +50,12 @@ config (30400) is **not** opened by the daemon (verified: only 20400 is listenin
 modes incl. ascending/descending/next/prev with 1-3 result rows, invalid parameters, lowest price
 success/failure, unauthorized session). Replies are byte-for-byte identical except for the
 seconds-until-expiration field, which legitimately decreases with wall-clock time.
-`--version` output is byte-for-byte identical. See `analysis/verification.md`.
+`--version` output is byte-for-byte identical. A separate no-argument ("double-click") run of
+both executables left idle for two minutes produced the same 7 log records line by line after
+normalizing timestamps, the test port and startup milliseconds — see
+`analysis/doubleclick_log_compare.txt`. The double-click **window** was also captured from both
+executables: same title, same four log lines at the same pixel rows and the same control-panel
+layout (`analysis/window_compare.md`, `tests/window_*.png`). See `analysis/verification.md`.
 
 ## Safety
 

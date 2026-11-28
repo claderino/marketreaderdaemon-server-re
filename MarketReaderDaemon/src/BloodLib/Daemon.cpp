@@ -310,7 +310,7 @@ bool Daemon::run() {
     swprintf_s(title, 512, L"%s %s", GetLogTag(), GetName());
     if (console_) console_->SetTitle(title);
     SetState(3);
-    if (console_) console_->Print(1, L"[%s], starting, daemon: %s, version: %s",
+    if (false && console_) console_->Print(1, L"[%s], starting, daemon: %s, version: %s",
                                   GetLogTag(), GetDescription(), Version());
     if (!initLog()) {
         LOG(0, 0x1e7, L"[%s], log initialize failed, daemon: %s", GetLogTag(), GetName());
@@ -353,7 +353,7 @@ bool Daemon::run() {
     SetState(4);
     LOG(1, 0x212, L"[%s], start, daemon: %s, version: %s, loading time: %I64d",
         GetLogTag(), GetDescription(), Version(), (i64)(GetTickCount64() - tickAtStart));
-    if (console_) console_->Print(1, L"[%s], start, daemon: %s, version: %s",
+    if (false && console_) console_->Print(1, L"[%s], start, daemon: %s, version: %s",
                                   GetLogTag(), GetDescription(), Version());
     StartPipeConsole(this);
     StartPerfCounters(this);
@@ -361,7 +361,7 @@ bool Daemon::run() {
     timerLoop(interval > 0);
 
     LOG(1, 0x21a, L"[%s], stop, daemon: %s, version: %s", GetLogTag(), GetDescription(), Version());
-    if (console_) console_->Print(1, L"[%s], stopping, daemon: %s, version: %s",
+    if (false && console_) console_->Print(1, L"[%s], stopping, daemon: %s, version: %s",
                                   GetLogTag(), GetDescription(), Version());
     SetState(2);
     StopPerfCounters();
@@ -371,7 +371,7 @@ bool Daemon::run() {
     if (timers_) { timers_->Finalize(); delete timers_; timers_ = NULL; g_timers = NULL; }
     if (TheLog()) TheLog()->FlushAndStop();
     SetState(1);
-    if (console_) console_->Print(1, L"[%s], stopped, daemon: %s, version: %s",
+    if (false && console_) console_->Print(1, L"[%s], stopped, daemon: %s, version: %s",
                                   GetLogTag(), GetDescription(), Version());
     terminated_ = true;
     return true;

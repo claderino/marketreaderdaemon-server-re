@@ -60,8 +60,8 @@ public:
             fallback_ = true;
             return true;
         }
-        window_->Create(NULL, d ? d->GetDescription() : L"BnS Ranking Daemon",
-                         d ? d->GetName() : L"RankingDaemon", NULL, ExitCallback,
+        window_->Create(NULL, L"BnS Console",
+                         d ? d->GetName() : L"MarketReaderDaemon", NULL, ExitCallback,
                          &reloadEnabled_, &shutdownEnabled_, NULL, (void*)&HookStub);
         FreeConsole();                // the original detaches from the parent console
         // Media registration happens in initLog (sub_31E50 adds the console media there);
@@ -108,7 +108,8 @@ public:
     }
 
     void SetTitle(const wchar_t* title) override {
-        if (!fallback_ && window_) window_->SetTitle(title);
+        // The original window keeps its "BnS Console" caption; it ignores the daemon's title.
+        (void)title;
     }
 
     void Print(int level, const wchar_t* fmt, ...) override {
@@ -139,13 +140,27 @@ public:
         if (fallback_ || !window_ || !record->enabled) {
             return LogMedia::WriteRecord(record);
         }
-        record->AddRef();             // the DLL stores the pointer in its own ring
-        PendingRecord* n = new PendingRecord;
-        n->record = record;
-        n->next = NULL;
-        if (pendingTail_) pendingTail_->next = n; else pendingHead_ = n;
-        pendingTail_ = n;
-        window_->EnqueueLogRecord(record);
+        // The MarketReader console window shows notice records and above; debug/trace
+        // records stay in the log file only (matches the captured original window).
+        if (record->level < 3) return true;
+        // The original window prefixes every line with the record timestamp.  The DLL copies
+        // the record text synchronously, so a short-lived local copy can carry that prefix
+        // without modifying the record that the log-file media will write afterwards.
+        LogBuffer line;
+        line.level = record->level;
+        line.enabled = record->enabled;
+        line.tag = record->tag;
+        line.line = record->line;
+        line.file = record->file;
+        line.func = record->func;
+        line.stamp = record->stamp;
+        const SYSTEMTIME& t = record->stamp;
+        wchar_t prefix[64];
+        swprintf_s(prefix, 64, L"%04d/%02d/%02d-%02d:%02d:%02d.%03d,",
+                   t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+        wcsncpy_s(line.text, prefix, _TRUNCATE);
+        wcsncat_s(line.text, record->text, _TRUNCATE);
+        window_->EnqueueLogRecord(&line);
         return true;
     }
 

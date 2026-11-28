@@ -1,5 +1,6 @@
 # Build intermediates
 MarketReaderDaemon/build/
+bsConsole_sv64/build/
 *.obj
 *.ilk
 *.map
