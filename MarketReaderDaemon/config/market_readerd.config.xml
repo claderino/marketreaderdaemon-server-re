@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<config module='market_readerd'>
+	<!-- ==== path ==== -->
+	<!-- [REQ] full root path -->
+	<option name='root-path' value='0'/>
+	<!-- [REQ] full log path -->
+	<option name='log-path' value='0'/>
+	<!-- ==== certification ==== -->
+	<!-- [REQ] certification file path -->
+	<option name='cert-file' value='0'/>
+	<!-- ==== system configuration ==== -->
+	<!-- [OPT] 0 is system recommend -->
+	<option name='worker-thread' value='0'/>
+	<!-- [OPT] 0 is default -->
+	<option name='max-agent-session-count' value='0'/>
+	<!-- [OPT] 0: no dump, 1: minimal dump(default), 2: full dump -->
+	<option name='dump-type' value='0'/>
+	<!-- ==== network configuration ==== -->
+	<!-- [OPT] daemon listen port -->
+	<option name='listen-port' value='0'/>
+	<!-- [OPT] daemon debug port -->
+	<option name='manage-port' value='0'/>
+	<!-- ==== economy service configuration ==== -->
+	<!-- [REQ] service world id -->
+	<option name='service-world-id' value='0'/>
+	<!-- [OPT] max search count (default = 8) -->
+	<option name='max-search-count' value='0'/>
+</config>
